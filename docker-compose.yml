@@ -3,14 +3,29 @@ services:
     image: mysql:8.4
     container_name: pacelink-mysql
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Required}
       MYSQL_DATABASE: ${MYSQL_DATABASE}
       MYSQL_USER: ${MYSQL_USER}
-      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Required}
     ports:
       - "127.0.0.1:3320:3306"
     volumes:
       - mysql-data:/var/lib/mysql
 
+  minio:
+    image: cgr.dev/chainguard/minio:latest
+    pull_policy: never
+    container_name: pacelink-minio
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?Required}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?Required}
+    ports:
+      - "127.0.0.1:${MINIO_API_PORT:-9020}:9000"
+      - "127.0.0.1:${MINIO_CONSOLE_PORT:-9021}:9001"
+    volumes:
+      - minio-data:/data
+
 volumes:
   mysql-data:
+  minio-data:
